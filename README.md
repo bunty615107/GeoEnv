@@ -1,70 +1,106 @@
-# GeoEnv Hub — Environmental & Hazard Data Portal
+# GeoEnv Hub: Environmental & Hazard Data Portal
 
-GeoEnv Hub is a web-first, minimalist Geographic Information System (GIS) portal designed to unify fragmented geospatial data. It aggregates multi-layer environmental, meteorological, hydrological, and natural hazard datasets into a single, cohesive, client-side application. 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Developed specifically for disaster management analysts, climate researchers, and environmental professionals, GeoEnv Hub operates as a plug-and-play static Single Page Application (SPA).
+**GeoEnv Hub is a client-side web portal that organizes open geological, meteorological, hydrological, and natural-hazard datasets from many providers into one catalog and map viewer.**
 
----
-
-## 🌎 What It Is
-GeoEnv Hub is an interactive dashboard and data catalog that brings together geospatial information from multiple global agencies (like NASA, ESA, NOAA, ECMWF, and JAXA). 
-
-Instead of jumping between dozens of disconnected government portals, GeoEnv Hub organizes datasets under a standard **L1–L4 layer architecture**:
-- **L1: Spatial Base** (Topography, bathymetry, administrative boundaries, coastlines, EEZs)
-- **L2: Meteorology & Climate** (Temperature, rainfall, wind, climate reanalysis, forecasts)
-- **L3: Hydrology & Water** (River networks, basins, surface water, groundwater, discharge)
-- **L4: Environment & Hazards** (Land cover, air quality, active fires, earthquakes, volcanic eruptions)
+It is a static single-page application built for disaster-management analysts, climate researchers, and environmental professionals who otherwise have to move between many separate data portals.
 
 ---
 
-## ⚙️ What It Does
-1. **Interactive Geospatial Catalog**: Lists and describes over 24 global datasets with **provenance-first metadata**, stating the provider, resolution, license terms, temporal coverage, and access methods upfront.
-2. **WebGL-Powered Map Viewer**: Leverages **MapLibre GL JS** to visualize map layers and hazards interactively in the browser.
-3. **Area of Interest (AOI) Analysis**: Allows users to draw or select a region to compute and simulate spatial stats (e.g., elevation distributions, rainfall averages, population exposure) client-side.
-4. **Real-time Environmental Warnings & Alerts**: Synthesizes real-time natural hazard events (floods, earthquakes, wildfires, storms) on the map interface with severe/critical alerts matching geographic locations.
-5. **Completely Serverless Operations**: Runs entirely client-side using free, CORS-enabled public tile sources—no backend database, user tracking, or private API keys required.
+## What it is
 
----
+GeoEnv Hub is an interactive dashboard and data catalog that brings together information about geospatial datasets from global agencies such as NASA, ESA, NOAA, ECMWF, and JAXA.
 
-## 💡 Why It Is Helpful (Value Proposition)
-- **Solves Data Fragmentation**: Eliminates the need to navigate multiple complicated data portals by gathering everything under a clean, unified interface.
-- **Speeds Up Analysis & Decision-Making**: Environmental professionals and field responders can instantly visualize regional datasets and hazard risks in seconds.
-- **No-Install, Zero-Config Access**: Because it operates serverless and supports standard protocols, it is easy to host, runs fast, and can even be run locally via standard browser file paths.
-- **Trust & Transparency**: Focuses heavily on provenance. Researchers can easily track where data came from, what license applies, and how to query the original source directly.
-- **Privacy-First & Accessible**: No telemetry or third-party cookies. Fully built following **WCAG 2.1 AA** guidelines, ensuring keyboard navigation and screen-reader accessibility for all users.
+Datasets are organized under an **L1–L4 layer architecture**:
 
----
+- **L1: Spatial Base**: topography, bathymetry, administrative boundaries, coastlines, EEZs
+- **L2: Meteorology & Climate**: temperature, rainfall, wind, climate reanalysis, forecasts
+- **L3: Hydrology & Water**: river networks, basins, surface water, groundwater, discharge
+- **L4: Environment & Hazards**: land cover, air quality, active fires, earthquakes, volcanic eruptions
 
-## 🛠️ Technical Stack
-- **Framework**: React 19 (TypeScript)
-- **Build Tool**: Vite 8
-- **Map Renderer**: MapLibre GL JS
-- **Styling**: Tailwind CSS 4
-- **Icons**: Lucide React
+## Pages
 
----
+| Route | Page | What it shows |
+| --- | --- | --- |
+| `/` | Landing | Introduction and entry points |
+| `/catalog` | Catalog | 24 datasets with provider, resolution, format, license, temporal coverage, and tags; details open in a drawer |
+| `/map` | Map viewer | MapLibre GL JS map using OpenFreeMap tiles, with hazard alert areas drawn from the alerts data and popups on click |
+| `/analysis` | Area of Interest analysis | Pick one of four preset regions (Coastal Odisha, Delhi NCR, Kerala Coast, Uttarakhand Hills) to view analysis results |
+| `/alerts` | Alerts | List of hazard alerts with a mini map |
+| `/about` | About | Data providers, their licenses, and project notes |
 
-## 🚀 Running the Project Locally
+The app uses hash-based routing, so it can be hosted on any static file host.
 
-### 1. Prerequisites
-Ensure you have [Node.js](https://nodejs.org/) installed on your computer.
+## Current limitations
 
-### 2. Installation
-Clone your repository (once pushed) or navigate to the project directory and install dependencies:
+- **Alerts are sample data.** Alerts come from `public/data/alerts-mock.json` (6 sample alerts), not from a live feed.
+- **AOI analysis is a demonstration.** The Analysis page uses precomputed mock results for the preset regions; the page itself notes this. Drawing a custom AOI is not implemented.
+- **The catalog describes datasets; it does not download them.** Dataset metadata is bundled as static JSON in `public/data/`.
+- **The production build currently fails** on `main` (see [Known issues](#known-issues)).
+
+## Why it is useful
+
+- **Less fragmentation:** dataset metadata from many providers is collected in one place, grouped by theme.
+- **Provenance first:** each dataset lists its provider, resolution, license, and temporal coverage, so users can judge and trace the source.
+- **No backend required:** the app is static, needs no API keys, and uses public map tiles.
+- **Easy to host:** the production output is a static `dist/` folder.
+
+## Tech stack
+
+- React 19 with TypeScript
+- Vite 8
+- React Router 7 (hash router)
+- MapLibre GL JS 5
+- Tailwind CSS 4
+- lucide-react icons, Inter font (`@fontsource/inter`)
+
+## Running locally
+
+Prerequisite: [Node.js](https://nodejs.org/) and npm.
+
 ```bash
+git clone https://github.com/bunty615107/GeoEnv.git
+cd GeoEnv
 npm install
-```
-
-### 3. Development Server
-Run the local server:
-```bash
 npm run dev
 ```
-Open [http://localhost:5173](http://localhost:5173) in your browser to view the application.
 
-### 4. Build for Production
-Create an optimized, static build:
-```bash
-npm run build
+Open [http://localhost:5173](http://localhost:5173) in your browser.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | Type-check (`tsc -b`) and build to `dist/` |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Run ESLint |
+
+The production build is a static site that can be served from GitHub Pages, Vercel, Netlify, or any basic web server.
+
+### Known issues
+
+On the current `main` branch, `npm run build` fails:
+
+- `src/pages/MapPage.tsx` (around line 132) has a stray `else` block that causes a parse error.
+- `src/contexts/CatalogContext.tsx` declares `getLayer` and `getProvider` twice.
+
+These also stop the dev server from loading the affected modules, so they need to be fixed before the app runs correctly.
+
+## Project layout
+
 ```
-This produces a `dist` directory that can be served statically on GitHub Pages, Vercel, Netlify, or any basic web server.
+public/data/        Static JSON: layers, aspects, datasets, providers, sample alerts, mock analysis
+src/pages/          Landing, Catalog, MapPage, Analysis, Alerts, About
+src/components/     Layout (header, footer) and UI components
+src/contexts/       Catalog and map state
+src/lib/data.ts     Loaders for the static JSON data
+docs/               Community submission notes
+```
+
+## Contributing
+
+Contributions are welcome. Open an issue to report a bug or suggest a dataset, then fork the repository, create a branch, and open a pull request describing your change. See [docs/community-submissions.md](docs/community-submissions.md) for community submissions.
+
+## License
+
+GeoEnv Hub is released under the [MIT License](LICENSE). Map tiles are provided by OpenFreeMap (OpenStreetMap data, ODbL); individual datasets keep the licenses of their providers.
